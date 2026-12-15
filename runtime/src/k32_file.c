@@ -315,6 +315,21 @@ static void CreateFileW_(CPU *c)
     free(u);
     RET(h);
 }
+static void CreateFile2_(CPU *c)
+{
+    char *u = w16_to_utf8(AW(0), -1);
+    char p[1024];
+    if (!strcmp(u, "CONOUT$")) { free(u); RET(STD_OUT); }
+    if (!strcmp(u, "CONIN$"))  { free(u); RET(STD_IN); }
+    uint64_t ex = A(4); /* LPCREATEFILE2_EXTENDED_PARAMETERS */
+    uint32_t attrs = ex ? (rd32(ex + 4) | rd32(ex + 8)) : 0;
+    w64_host_path(u, p, sizeof p);
+    uint64_t h = open_file(p, AU(1), AU(3), attrs);
+    if (h == INVALID_HANDLE && w64_trace)
+        w64_log("[file] CreateFile2 %s (%s) failed %u", u, p, w64_get_last_error());
+    free(u);
+    RET(h);
+}
 static void CreateFileA_(CPU *c)
 {
     char p[1024];
@@ -1082,6 +1097,7 @@ static const w64_export_t k32_file_exports[] = {
     { "KERNEL32.dll", "GetFileInformationByHandle", GetFileInformationByHandle_ },
     { "KERNEL32.dll", "GetTempFileNameW", GetTempFileNameW_ },
     { "KERNEL32.dll", "CreateFileW", CreateFileW_ },
+    { "KERNEL32.dll", "CreateFile2", CreateFile2_ },
     { "KERNEL32.dll", "CreateFileA", CreateFileA_ },
     { "KERNEL32.dll", "ReadFile", ReadFile_ },
     { "KERNEL32.dll", "WriteFile", WriteFile_ },
