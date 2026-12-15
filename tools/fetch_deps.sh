@@ -46,5 +46,9 @@ if [ ! -f turnip/libvulkan_turnip.so ]; then
   fi
   rm -f "$TMPZIP"
 fi
+if [ ! -f stb/stb_vorbis.c ]; then
+  echo "fetch stb"
+  git clone -q --depth 1 https://github.com/nothings/stb.git stb
+fi
 
 echo "third_party ready"
