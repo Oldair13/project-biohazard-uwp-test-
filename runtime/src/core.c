@@ -202,10 +202,19 @@ w64_fn w64_find(const char *dll, const char *name)
         if (!strcmp(g_reg[i]->name, name) && (!dll || !g_reg[i]->dll || dll_eq(g_reg[i]->dll, dll)))
             return g_reg[i]->fn;
     if (dll && (!strncasecmp(dll, "api-ms-win-", 11) || !strncasecmp(dll, "ext-ms-win-", 11))) {
-        for (int i = 0; i < g_nreg; i++)
-            if (!strcmp(g_reg[i]->name, name) && g_reg[i]->dll && dll_eq(g_reg[i]->dll, "kernel32.dll"))
+        int is_crt = !strncasecmp(dll, "api-ms-win-crt-", 15);
+        for (int i = 0; i < g_nreg; i++) {
+            if (strcmp(g_reg[i]->name, name) || !g_reg[i]->dll) continue;
+            if (is_crt && (!strncasecmp(g_reg[i]->dll, "api-ms-win-crt-", 15) ||
+                           dll_eq(g_reg[i]->dll, "ucrtbase.dll") ||
+                           dll_eq(g_reg[i]->dll, "msvcrt.dll")))
                 return g_reg[i]->fn;
-    }
+            if (dll_eq(g_reg[i]->dll, "kernel32.dll") ||
+                dll_eq(g_reg[i]->dll, "ole32.dll") ||
+                dll_eq(g_reg[i]->dll, "advapi32.dll"))
+                return g_reg[i]->fn;
+        }
+            }
     return NULL;
 }
 
