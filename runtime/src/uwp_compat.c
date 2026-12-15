@@ -36,9 +36,10 @@ static void uwp_enoiface_(CPU *c)   { RET(0x80004002u); /* E_NOINTERFACE */ }
 static void uwp_CxxFrameHandler4_(CPU *c) { RET(1); /* ExceptionContinueSearch */ }
 
 /* ---- CRT Locale (fixes msvcp140_app DllMain __pctype_func NULL deref) ---- */
-static uint16_t g_pctype[256];
+static uint16_t g_pctype_buf[257];
+static uint16_t *g_pctype = &g_pctype_buf[1];
 static int g_pctype_ready;
-static pthread_mutex_t g_locale_mu = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t g_locale_mu;
 
 static void init_pctype(void)
 {
@@ -830,4 +831,12 @@ static const w64_export_t uwp_compat_exports[] = {
     { 0 }
 };
 
-__attribute__((constructor(105))) static void uwp_compat_init(void) { w64_register(uwp_compat_exports); }
+__attribute__((constructor(105))) static void uwp_compat_init(void)
+{
+    pthread_mutexattr_t a;
+    pthread_mutexattr_init(&a);
+    pthread_mutexattr_settype(&a, PTHREAD_MUTEX_RECURSIVE);
+    pthread_mutex_init(&g_locale_mu, &a);
+    pthread_mutexattr_destroy(&a);
+    w64_register(uwp_compat_exports);
+}
