@@ -113,7 +113,7 @@ static void XInputGetBatteryInformation_(CPU *c) { uint32_t i = AU(0); if (i > 3
     { dll, "#5", XInputEnable_ }, { dll, "#6", XInputGetKeystroke_ }, { dll, "#7", XInputGetBatteryInformation_ }, \
     { dll, "#100", XInputGetState_ }        /* XInputGetStateEx (guide button) */
 static const w64_export_t xinput_exports[] = {
-    XI("xinput1_4.dll"), XI("xinput1_3.dll"), XI("xinput9_1_0.dll"), XI("xinput1_2.dll"), XI("xinput1_1.dll"),
+    XI("xinput1_4.dll"), XI("xinput1_3.dll"), XI("xinput9_1_0.dll"), XI("xinput1_2.dll"), XI("xinput1_1.dll"), XI("XINPUTUAP.dll"),
     { 0 }
 };
 __attribute__((constructor(102))) static void xinput_init(void) { w64_register(xinput_exports); }
